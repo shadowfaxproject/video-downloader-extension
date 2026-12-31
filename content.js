@@ -124,6 +124,48 @@
     }
   }, true);
 
+  // Dynamic DOM observation for newly added video players/sources
+  let scanDebounce = null;
+  function triggerDetection() {
+    if (scanDebounce) clearTimeout(scanDebounce);
+    scanDebounce = setTimeout(() => {
+      const result = detectVideos();
+      if (result.mainVideo) {
+        safeSendMessage({ type: "VIDEO_DETECTED", data: result });
+      }
+    }, 300);
+  }
+
+  try {
+    const observer = new MutationObserver((mutations) => {
+      let foundVideoChange = false;
+      for (const m of mutations) {
+        if (m.addedNodes && m.addedNodes.length > 0) {
+          for (const node of m.addedNodes) {
+            if (node.nodeType === 1) {
+              if (node.tagName === "VIDEO" || node.tagName === "SOURCE" || (node.querySelector && node.querySelector("video, source"))) {
+                foundVideoChange = true;
+                break;
+              }
+            }
+          }
+        }
+        if (m.type === "attributes" && (m.attributeName === "src" || m.attributeName === "currentSrc")) {
+          foundVideoChange = true;
+        }
+        if (foundVideoChange) break;
+      }
+      if (foundVideoChange) triggerDetection();
+    });
+
+    observer.observe(document.documentElement || document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["src", "currentSrc"]
+    });
+  } catch (err) {}
+
   // Listen for queries from popup or background script
   try {
     chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {

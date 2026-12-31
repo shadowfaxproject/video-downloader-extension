@@ -20,7 +20,12 @@ async function assembleHlsStream(m3u8Url, options = {}) {
     credentials: "omit"
   };
   if (referer) {
-    fetchOptions.referrer = referer;
+    try {
+      // Fetch forbids cross-origin referrer URLs; only set when same-origin (Firefox throws TypeError otherwise)
+      if (typeof self !== "undefined" && self.location && new URL(referer).origin === self.location.origin) {
+        fetchOptions.referrer = referer;
+      }
+    } catch {}
   }
   if (signal) {
     fetchOptions.signal = signal;
@@ -236,6 +241,9 @@ async function assembleHlsStream(m3u8Url, options = {}) {
             stage: "segments",
             bytes: totalBytes
           });
+
+          // Yield briefly to event loop and socket pool so other tabs can load streams freely
+          await new Promise(r => setTimeout(r, 15));
         } catch (err) {
           if (err.name === "AbortError" || (signal && signal.aborted)) {
             throw err;

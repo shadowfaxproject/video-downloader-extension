@@ -16,6 +16,15 @@
   </header>
 
   <main id="app-content">
+    <!-- Active Background Downloads (visible when downloads are active in the background) -->
+    <section id="bg-downloads-section" class="bg-downloads-section hidden">
+      <div class="bg-downloads-header">
+        <span class="bg-downloads-title">⚡ Background Downloads (<span id="bg-downloads-count">0</span>)</span>
+        <button id="bg-cancel-all-btn" class="btn btn-danger btn-mini hidden" type="button">Cancel All</button>
+      </div>
+      <div id="bg-downloads-list" class="bg-downloads-list"></div>
+    </section>
+
     <!-- State: Scanning / Loading -->
     <div id="loading-state" class="state-view">
       <div class="spinner"></div>
@@ -93,9 +102,15 @@
         </div>
       </section>
 
-      <!-- Optional Secondary Videos list -->
+      <!-- Secondary Videos list -->
       <section id="secondary-videos-section" class="secondary-section hidden">
-        <h3 class="secondary-title">Other Media On Page (<span id="secondary-count">0</span>)</h3>
+        <div class="secondary-header-row">
+          <h3 class="secondary-title">Other Media On Page (<span id="secondary-count">0</span>)</h3>
+          <div class="secondary-actions">
+            <button id="download-all-btn" class="btn btn-primary btn-mini" type="button" title="Download all detected videos">Download All</button>
+            <button id="cancel-all-btn" class="btn btn-danger btn-mini hidden" type="button" title="Cancel all active downloads">Cancel All</button>
+          </div>
+        </div>
         <div id="secondary-list" class="secondary-list"></div>
       </section>
     </div>

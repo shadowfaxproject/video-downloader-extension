@@ -77,6 +77,91 @@ h1 {
   border-color: #059669;
 }
 
+/* Background Downloads Section */
+.bg-downloads-section {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.bg-downloads-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.bg-downloads-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--accent);
+}
+
+.bg-download-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--bg);
+  border-radius: 6px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+}
+
+.bg-download-item:last-child {
+  margin-bottom: 0;
+}
+
+.bg-download-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.bg-download-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bg-download-filename {
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-main);
+}
+
+.bg-download-status {
+  font-size: 10px;
+  color: var(--accent);
+}
+
+.bg-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: #334155;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bg-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #38bdf8);
+  width: 0%;
+  transition: width 0.15s ease-out;
+}
+
 .state-view {
   display: flex;
   flex-direction: column;
@@ -330,30 +415,109 @@ p {
   text-align: left;
 }
 
+.secondary-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
 .secondary-title {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-muted);
-  margin-bottom: 6px;
+  margin-bottom: 0;
+}
+
+.secondary-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 
 .secondary-item {
   display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  background: var(--surface);
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  gap: 6px;
+  transition: background 0.15s ease;
+}
+
+.secondary-item:hover {
+  background: #253349;
+}
+
+.secondary-item-main {
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 8px;
-  background: var(--surface);
-  border-radius: 4px;
-  margin-bottom: 4px;
-  font-size: 11px;
+  width: 100%;
+}
+
+.secondary-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  margin-right: 8px;
 }
 
 .secondary-item-title {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 200px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.secondary-item-status {
+  font-size: 10px;
+  color: var(--accent);
+}
+
+.secondary-item-status.error {
+  color: #ef4444;
+}
+
+.secondary-item-status.success {
+  color: #34d399;
+}
+
+.secondary-item-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.secondary-progress-container {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.secondary-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: #334155;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.secondary-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #38bdf8);
+  width: 0%;
+  transition: width 0.15s ease-out;
+}
+
+.secondary-progress-fill.success {
+  background: #10b981;
 }
 
 .btn-mini {

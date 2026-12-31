@@ -2,11 +2,48 @@
 
 const activeHlsJobs = new Map(); // downloadId -> { abortController, tabId }
 
+// ── Persistent Port Keep-Alive to Background Service Worker ──────────────────
+let keepAlivePort = null;
+
+function updateKeepAlivePort() {
+  if (activeHlsJobs.size > 0) {
+    if (!keepAlivePort) {
+      try {
+        keepAlivePort = chrome.runtime.connect({ name: "offscreen-keepalive" });
+        keepAlivePort.onDisconnect.addListener(() => {
+          keepAlivePort = null;
+          if (activeHlsJobs.size > 0) updateKeepAlivePort();
+        });
+      } catch (err) {
+        console.warn("[Offscreen] Could not connect keepAlive port:", err);
+      }
+    }
+  } else if (keepAlivePort) {
+    try {
+      keepAlivePort.disconnect();
+    } catch {}
+    keepAlivePort = null;
+  }
+}
+
+// Periodic heartbeat so the background service worker stays awake while assembling
+setInterval(() => {
+  if (activeHlsJobs.size > 0 && keepAlivePort) {
+    try {
+      keepAlivePort.postMessage({ type: "ping" });
+    } catch {
+      keepAlivePort = null;
+      updateKeepAlivePort();
+    }
+  }
+}, 15000);
+
 chrome.runtime.onMessage.addListener(async (message) => {
   if (message.type === "OFFSCREEN_START_HLS") {
     const { downloadId, tabId, url, filename, referer } = message;
     const abortController = new AbortController();
     activeHlsJobs.set(downloadId, { abortController, tabId });
+    updateKeepAlivePort();
 
     try {
       const result = await assembleHlsStream(url, {
@@ -77,24 +114,27 @@ chrome.runtime.onMessage.addListener(async (message) => {
       }
     } finally {
       activeHlsJobs.delete(downloadId);
+      updateKeepAlivePort();
     }
   } else if (message.type === "OFFSCREEN_CANCEL_HLS") {
     const { downloadId, tabId } = message;
-    if (downloadId && activeHlsJobs.has(downloadId)) {
+    if (downloadId && downloadId !== "all" && activeHlsJobs.has(downloadId)) {
       const job = activeHlsJobs.get(downloadId);
       job.abortController.abort();
       activeHlsJobs.delete(downloadId);
+      updateKeepAlivePort();
       chrome.runtime.sendMessage({
         type: "HLS_CANCELLED",
         downloadId,
         tabId: tabId || job.tabId
       }).catch(() => {});
-    } else if (!downloadId) {
+    } else if (!downloadId || downloadId === "all") {
       // Cancel all active jobs
       for (const [id, job] of activeHlsJobs.entries()) {
         job.abortController.abort();
       }
       activeHlsJobs.clear();
+      updateKeepAlivePort();
     }
   } else if (message.type === "REVOKE_BLOB" && message.blobUrl) {
     try {
